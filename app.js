@@ -1,8 +1,10 @@
 
 const $ = (id) => document.getElementById(id);
 const STORAGE_KEY = "violetPinnacleBills_v1";
+
 let currentId = null;
 let itemCounter = 0;
+
 const today = new Date().toISOString().slice(0, 10);
 
 $("invoiceDate").value = today;
@@ -68,6 +70,7 @@ function gstOptions(selected = 18) {
   ).join("");
 }
 
+// ADD PRODUCT / SERVICE
 function addItem(data = {}) {
   itemCounter++;
 
@@ -88,12 +91,16 @@ function addItem(data = {}) {
 
     <input class="qty"
       aria-label="Quantity"
-      type="number" min="0" step="0.01"
+      type="number"
+      min="0"
+      step="0.01"
       value="${data.qty ?? 1}">
 
     <input class="rate"
       aria-label="Rate in rupees"
-      type="number" min="0" step="0.01"
+      type="number"
+      min="0"
+      step="0.01"
       placeholder="Rate"
       value="${data.rate ?? 0}">
 
@@ -105,7 +112,9 @@ function addItem(data = {}) {
       ₹ ${money((Number(data.qty ?? 1) || 0) * (Number(data.rate ?? 0) || 0))}
     </output>
 
-    <button class="remove-item" type="button" title="Remove line">×</button>
+    <button class="remove-item"
+      type="button"
+      title="Remove line">×</button>
   `;
 
   row.querySelector(".remove-item").addEventListener("click", () => {
@@ -141,6 +150,7 @@ function updateRowAmount(row) {
     "₹ " + money(qty * rate);
 }
 
+// GET PRODUCT DETAILS
 function getItems() {
   return [...$("itemsEditor").querySelectorAll(".item-row")].map(row => ({
     description: row.querySelector(".desc").value,
@@ -151,6 +161,7 @@ function getItems() {
   }));
 }
 
+// GET INVOICE DATA
 function getData() {
   const mode = document.querySelector(
     'input[name="billMode"]:checked'
@@ -170,6 +181,10 @@ function getData() {
     customerGstin: $("customerGstin").value,
 
     placeSupply: $("placeSupply").value,
+
+    // CUSTOMIZABLE SAC COLUMN HEADING
+    sacTitle: $("sacTitleInput").value.trim() || "SAC",
+
     supplyType: $("supplyType").value,
     supplierGstin: $("supplierGstin").value,
 
@@ -188,8 +203,7 @@ function getData() {
   };
 }
 
-/* Calculate individual GST rates for each line item. */
-
+// GST CALCULATION
 function calculate(d) {
   const subtotal = d.items.reduce(
     (sum, item) => sum + item.qty * item.rate,
@@ -240,13 +254,16 @@ function calculate(d) {
   const grandTotal = taxableTotal + taxTotal;
 
   const cgst = d.supplyType === "intra"
-    ? taxTotal / 2 : 0;
+    ? taxTotal / 2
+    : 0;
 
   const sgst = d.supplyType === "intra"
-    ? taxTotal / 2 : 0;
+    ? taxTotal / 2
+    : 0;
 
   const igst = d.supplyType === "inter"
-    ? taxTotal : 0;
+    ? taxTotal
+    : 0;
 
   return {
     subtotal,
@@ -258,7 +275,6 @@ function calculate(d) {
     sgst,
     igst,
     grandTotal,
-
     balance: Math.max(
       0,
       grandTotal - Math.max(0, d.advanceReceived)
@@ -266,6 +282,7 @@ function calculate(d) {
   };
 }
 
+// UPDATE INVOICE PREVIEW
 function updatePreview() {
   const d = getData();
   const c = calculate(d);
@@ -304,12 +321,14 @@ function updatePreview() {
 
   $("pSupplyLine").textContent = gst
     ? `Place of Supply: ${d.placeSupply || "—"} | ${
-        d.supplyType === "intra"
-          ? "CGST + SGST"
-          : "IGST"
+        d.supplyType === "intra" ? "CGST + SGST" : "IGST"
       }`
     : "";
 
+  // UPDATE CUSTOMIZABLE SAC HEADING IN PRINT PREVIEW
+  $("pSacTitle").textContent = d.sacTitle || "SAC";
+
+  // PRODUCT TABLE
   $("pItems").innerHTML = c.lineResults.map((item, index) => `
     <tr>
       <td>${index + 1}</td>
@@ -323,13 +342,12 @@ function updatePreview() {
   `).join("") ||
     '<tr><td colspan="7">Add product or service lines</td></tr>';
 
+  // INVOICE TOTALS
   const lines = [
     ["Subtotal", c.subtotal],
-
     ...(c.discount > 0
       ? [["Discount", -c.discount]]
       : []),
-
     ["Taxable value", c.taxableTotal]
   ];
 
@@ -378,15 +396,8 @@ function updatePreview() {
   lines.push(["Invoice total", c.grandTotal]);
 
   if (d.advanceReceived > 0) {
-    lines.push([
-      "Advance received",
-      -d.advanceReceived
-    ]);
-
-    lines.push([
-      "Balance payable",
-      c.balance
-    ]);
+    lines.push(["Advance received", -d.advanceReceived]);
+    lines.push(["Balance payable", c.balance]);
   }
 
   $("pTotals").innerHTML =
@@ -398,18 +409,21 @@ function updatePreview() {
         <strong>₹ ${money(value)}</strong>
       </div>
     `).join("") +
+    `
+      <div class="total-line grand">
+        <span>Grand Total</span>
+        <strong>₹ ${money(c.grandTotal)}</strong>
+      </div>
+    `;
 
-    `<div class="total-line grand">
-      <span>Grand Total</span>
-      <strong>₹ ${money(c.grandTotal)}</strong>
-    </div>`;
-
+  // PAYMENT AND TERMS
   $("pPayment").textContent = d.paymentInfo || "";
   $("pTerms").textContent = d.terms || "";
 
   $("pPaymentBlock").hidden = !d.showPayment;
   $("pTermsBlock").hidden = !d.showTerms;
 
+  // GST FIELDS
   $("customerGstinWrap").hidden = !gst;
   $("placeSupplyWrap").hidden = !gst;
   $("supplyTypeWrap").hidden = !gst;
@@ -427,6 +441,7 @@ function updatePreview() {
   ).hidden = !gst;
 }
 
+// NOTIFICATION
 function toast(message) {
   const el = $("toast");
 
@@ -438,6 +453,7 @@ function toast(message) {
   }, 2400);
 }
 
+// SAVE BILL
 function saveBill() {
   const d = getData();
 
@@ -478,6 +494,7 @@ function saveBill() {
   toast("Bill saved on this device.");
 }
 
+// LOAD SAVED BILL
 function loadBill(id) {
   const d = allBills().find(
     bill => bill.id === id
@@ -508,10 +525,13 @@ function loadBill(id) {
     "terms"
   ].forEach(key => {
     if ($(key)) {
-      $(key).value =
-        d[key] ?? (key === "advanceReceived" ? 0 : "");
+      $(key).value = d[key] ??
+        (key === "advanceReceived" ? 0 : "");
     }
   });
+
+  // RESTORE CUSTOM SAC HEADING
+  $("sacTitleInput").value = d.sacTitle || "SAC";
 
   $("showPayment").checked = !!d.showPayment;
   $("showTerms").checked = !!d.showTerms;
@@ -521,8 +541,6 @@ function loadBill(id) {
   (d.items || []).forEach(item => {
     addItem({
       ...item,
-
-      /* Older invoices used one invoice-wide GST rate. */
       gstRate: item.gstRate ?? d.gstRate ?? 18
     });
   });
@@ -544,6 +562,7 @@ function loadBill(id) {
   });
 }
 
+// NEW BILL
 function newBill() {
   currentId = null;
 
@@ -579,6 +598,7 @@ function newBill() {
   updatePreview();
 }
 
+// SHOW SAVED BILLS
 function showSaved() {
   const list = $("savedList");
   const bills = allBills();
@@ -588,7 +608,6 @@ function showSaved() {
       <div class="saved-row">
         <div>
           <strong>${escapeHtml(bill.invoiceNo)}</strong>
-
           <small>
             ${escapeHtml(bill.customerName)}
             · ${bill.mode === "gst" ? "GST" : "Non-GST"}
@@ -597,11 +616,13 @@ function showSaved() {
         </div>
 
         <div class="saved-actions">
-          <button class="secondary" data-load="${bill.id}">
+          <button class="secondary"
+            data-load="${bill.id}">
             Open / Edit
           </button>
 
-          <button class="secondary" data-delete="${bill.id}">
+          <button class="secondary"
+            data-delete="${bill.id}">
             Delete
           </button>
         </div>
@@ -633,8 +654,7 @@ function showSaved() {
   $("savedDialog").showModal();
 }
 
-/* Button actions */
-
+// BUTTON EVENTS
 $("addItemBtn").onclick = () => addItem();
 
 $("saveBtn").onclick = saveBill;
@@ -668,16 +688,14 @@ $("closeSaved").onclick = () => {
   $("savedDialog").close();
 };
 
-/* GST / Non-GST selection */
-
+// GST / NON-GST SELECTION
 document.querySelectorAll(
   'input[name="billMode"]'
 ).forEach(input => {
   input.onchange = updatePreview;
 });
 
-/* Live preview updates */
-
+// INPUT EVENTS
 [
   "invoiceNo",
   "invoiceDate",
@@ -692,7 +710,8 @@ document.querySelectorAll(
   "discount",
   "advanceReceived",
   "paymentInfo",
-  "terms"
+  "terms",
+  "sacTitleInput"
 ].forEach(key => {
   $(key).addEventListener("input", updatePreview);
 });
@@ -701,7 +720,6 @@ document.querySelectorAll(
   $(key).addEventListener("change", updatePreview);
 });
 
-/* Start application */
-
+// INITIALIZE
 addItem();
 updatePreview();
