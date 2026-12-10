@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Violet Pinnacle | Billing</title><link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar no-print">
+  <div class="brand"><img src="assets/phoenix-logo.webp" alt="Violet Pinnacle logo"><div><strong>VIOLET PINNACLE</strong><small>Your Trusted Tax &amp; Business Compliance Partner</small></div></div>
+  <div class="top-actions"><button class="secondary" id="newBtn">New bill</button><button class="secondary" id="savedBtn">Saved bills</button><label class="print-choice">Print style <select id="printMode"><option value="bw">Black &amp; white</option><option value="color">Color</option></select></label><button class="primary" id="printBtn">Print / Save PDF</button></div>
+</header>
+<main class="workspace">
+<section class="editor no-print">
+  <div class="section-heading"><div><span class="eyebrow">INVOICE WORKSPACE</span><h1>Create or edit bill</h1></div><span id="editStatus" class="status">New invoice</span></div>
+  <div class="mode-switch"><label class="mode-option"><input type="radio" name="billMode" value="gst" checked> GST invoice</label><label class="mode-option"><input type="radio" name="billMode" value="non-gst"> Non-GST bill</label></div>
+  <h2 class="editor-subtitle">Invoice details</h2>
+  <div class="form-grid">
+    <label>Invoice number<input id="invoiceNo" placeholder="VP/2026-27/001"></label><label>Invoice date<input id="invoiceDate" type="date"></label>
+    <label>Due date<input id="dueDate" type="date"></label><label>Place of supply<input id="placeSupply" placeholder="Tamil Nadu"></label>
+    <label>Customer / Client name<input id="customerName" placeholder="Client name"></label><label>Phone<input id="customerPhone" placeholder="Mobile number"></label>
+    <label>Email<input id="customerEmail" type="email" placeholder="Email address"></label><label>Customer PAN<input id="customerPan" placeholder="PAN (optional)"></label>
+    <label class="span-2">Billing address<textarea id="customerAddress" rows="2" placeholder="Full address"></textarea></label>
+    <label id="customerGstinWrap">Customer GSTIN<input id="customerGstin" placeholder="15-character GSTIN"></label><label id="supplierGstinWrap">Your GSTIN<input id="supplierGstin" placeholder="Enter your GSTIN if applicable"></label>
+    <label id="supplyTypeWrap">Tax treatment<select id="supplyType"><option value="intra">Intra-state (CGST + SGST)</option><option value="inter">Inter-state (IGST)</option></select></label>
+  </div>
+  <div class="items-title"><h2>Products / Services</h2><button class="secondary small" id="addItemBtn" type="button">+ Add line</button></div>
+  <div class="item-editor-head"><span>Product / Service</span><span><input id="sacTitleInput" class="column-title-input" value="HSN / SAC" aria-label="Edit HSN/SAC heading"></span><span>Qty</span><span>Rate (₹)</span><span>GST %</span><span>Amount (₹)</span><span></span></div>
+  <datalist id="gstRateOptions"><option value="0"><option value="0.1"><option value="0.25"><option value="1.5"><option value="3"><option value="5"><option value="6"><option value="12"><option value="18"><option value="28"></datalist><div class="items-editor" id="itemsEditor"></div>
+  <div class="form-grid totals-inputs"><label>Discount (₹)<input id="discount" type="number" min="0" step="0.01" value="0"></label><label>Advance received (₹)<input id="advanceReceived" type="number" min="0" step="0.01" value="0"></label></div>
+  <div class="optional-panel">
+    <h2 class="editor-subtitle">Bank &amp; Payment Details</h2>
+    <label class="toggle-line"><input type="checkbox" id="showPayment" checked> Show bank &amp; payment details on invoice</label>
+    <div class="form-grid">
+      <label>Account holder name<input id="bankAccountName" placeholder="Account holder name"></label><label>Bank name<input id="bankName" placeholder="Bank name"></label>
+      <label>Account number<input id="bankAccountNumber" placeholder="Account number"></label><label>IFSC code<input id="bankIfsc" placeholder="IFSC code"></label>
+      <label>Account type<input id="bankAccountType" placeholder="Savings / Current"></label><label>Branch<input id="bankBranch" placeholder="Branch name"></label>
+      <label>UPI ID<input id="bankUpi" placeholder="name@bank"></label>
+      <label>QR image <input id="qrUpload" type="file" accept="image/*"></label>
+    </div>
+    <div class="qr-editor-preview"><img id="qrEditorPreview" alt="Payment QR preview" hidden><span id="qrUploadHint">Upload your UPI QR image. You can replace it whenever needed.</span><button type="button" class="secondary small" id="removeQrBtn">Remove QR</button></div>
+    <h2 class="editor-subtitle">Terms &amp; Additional Notes</h2>
+    <label class="toggle-line"><input type="checkbox" id="showTerms"> Show Terms &amp; Conditions</label><label>Terms &amp; Conditions<textarea id="terms" rows="3" placeholder="Enter your terms and conditions"></textarea></label>
+    <label class="toggle-line"><input type="checkbox" id="showNotes"> Show Additional Notes</label><label>Additional notes<textarea id="notes" rows="3" placeholder="Additional notes (optional)"></textarea></label>
+  </div>
+  <div class="form-actions"><button class="secondary" id="saveBtn">Save bill</button><button class="primary" id="previewBtn">Update preview</button></div>
+  <p class="hint">GST is calculated separately for each product or service line. Check HSN/SAC, GST rates and place of supply before issuing the invoice. Bank details and QR image can be changed here.</p>
+</section>
+<section class="preview-area"><div class="preview-label no-print"><span>LIVE A4 INVOICE PREVIEW</span><span>Clear print-ready layout</span></div>
+<article class="invoice" id="invoicePreview">
+  <div class="invoice-head">
+    <div class="invoice-meta"><h1 id="pDocTitle">TAX INVOICE</h1><div class="meta-line"><span>Invoice #</span><strong id="pInvoiceNo">—</strong></div><div class="meta-line"><span>Invoice Date</span><strong id="pInvoiceDate">—</strong></div><div class="meta-line"><span>Due Date</span><strong id="pDueDate">—</strong></div></div>
+    <div class="invoice-brand"><img id="pLogo" src="assets/phoenix-logo.webp" alt="Violet Pinnacle logo"><div><strong>VIOLET PINNACLE</strong><small>Your Trusted Tax &amp; Business Compliance Partner</small></div></div>
+  </div>
+  <div class="address-row">
+    <section class="address-card"><h3>Billed by</h3><strong>VIOLET PINNACLE</strong><p>#3, Ground Floor, Blue Nile Stay Complex,<br>Opp. Registrar Office, Court Bus Stop,<br>Thiruvaiyaru, Thanjavur - 613204</p><p>Contact: 6382379295<br>Email: violetpinnacle@gmail.com<br>violetpinnacle.netlify.app</p><p id="pSupplierGstin"></p></section>
+    <section class="address-card"><h3>Billed to</h3><strong id="pCustomerName">Customer name</strong><p id="pCustomerAddress">Customer address</p><p id="pCustomerContact"></p><p id="pCustomerGstin"></p><p id="pCustomerPan"></p></section>
+  </div>
+  <div class="supply-line"><span id="pPlaceSupply"></span><span id="pSupplyType"></span><span>Country of Supply <b>India</b></span></div>
+  <div class="table-wrap"><table class="invoice-table"><thead><tr><th class="sl-col">#</th><th class="desc-col">Item / Item description</th><th class="hsn-col" id="pSacTitle">HSN / SAC</th><th class="qty-col">Qty.</th><th class="gst-col">GST</th><th class="taxable-col">Taxable Amount</th><th class="tax-col" id="pTaxHead1">CGST</th><th class="tax-col" id="pTaxHead2">SGST</th><th class="amount-col">Amount</th></tr></thead><tbody id="pItems"></tbody></table></div>
+  <div class="invoice-lower">
+    <div class="invoice-notes">
+      <section class="payment-block" id="pPaymentBlock"><h3>Bank &amp; Payment Details</h3><div class="payment-content"><div class="bank-lines" id="pBankDetails"></div><div class="qr-box"><span>UPI - Scan to Pay</span><img id="pQrImage" alt="UPI payment QR code" hidden><small id="pQrPlaceholder">QR code not uploaded</small></div></div></section>
+      <section class="optional-print-block" id="pTermsBlock" hidden><h3>Terms and Conditions</h3><p id="pTerms"></p></section>
+      <section class="optional-print-block" id="pNotesBlock" hidden><h3>Additional Notes</h3><p id="pNotes"></p></section>
+    </div>
+    <div class="totals-column"><div class="totals" id="pTotals"></div><div class="amount-words"><span>Invoice Total (in words)</span><strong id="pAmountWords">—</strong></div></div>
+  </div>
+  <footer class="invoice-footer"><strong>Thank you for your business.</strong><span>For VIOLET PINNACLE</span></footer>
+  <div class="contact-strip">6382379295&nbsp;&nbsp; | &nbsp;&nbsp;violetpinnacle@gmail.com&nbsp;&nbsp; | &nbsp;&nbsp;violetpinnacle.netlify.app</div>
+</article></section>
+</main>
+<dialog id="savedDialog"><div class="dialog-head"><h2>Saved bills</h2><button class="icon-btn" id="closeSaved">✕</button></div><div id="savedList"></div></dialog><div id="toast" class="toast no-print" role="status"></div>
+<script src="app.js"></script>
+</body></html>
