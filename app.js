@@ -473,26 +473,61 @@ function updatePreview() {
   $('pSupplierGstin').textContent = gst && activeSupplierGstin ? 'GSTIN  ' + activeSupplierGstin : '';
   $('pPlaceSupply').innerHTML = gst ? `Place of Supply <b>${esc(d.placeSupply || '—')}</b>` : '';
   $('pSupplyType').innerHTML = gst ? `Tax Type <b>${d.supplyType === 'intra' ? 'CGST + SGST' : 'IGST'}</b>` : '';
-  $('pSacTitle').textContent = d.sacTitle || 'HSN / SAC';
 
+  const sacLabel = d.sacTitle || 'HSN / SAC';
   const inter = gst && d.supplyType === 'inter';
-  $('pTaxHead1').textContent = inter ? 'IGST' : 'CGST';
-  $('pTaxHead2').textContent = inter ? '' : 'SGST';
-  $('pTaxHead2').hidden = inter;
 
-  $('pItems').innerHTML = c.rows.map((r, n) => `
-    <tr>
-      <td>${n + 1}</td>
-      <td class="item-description">${esc(r.description || '—')}</td>
-      <td>${esc(r.sac || '—')}</td>
-      <td>${r.qty}</td>
-      <td>${gst ? r.rate + '%' : '—'}</td>
-      <td>₹ ${money(r.taxable)}</td>
-      <td>${gst ? '₹ ' + money(inter ? r.igst : r.cgst) : '—'}</td>
-      ${inter ? '' : `<td>${gst ? '₹ ' + money(r.sgst) : '—'}</td>`}
-      <td class="line-total">₹ ${money(r.total)}</td>
-    </tr>
-  `).join('') || `<tr><td colspan="${inter ? 8 : 9}" class="empty-row">Add product or service lines</td></tr>`;
+  if (gst) {
+    $('pTableHead').innerHTML = `
+      <tr>
+        <th class="sl-col">#</th>
+        <th class="desc-col">Item / Item description</th>
+        <th class="hsn-col" id="pSacTitle">${esc(sacLabel)}</th>
+        <th class="qty-col">Qty.</th>
+        <th class="gst-col">GST</th>
+        <th class="taxable-col">Taxable Amount</th>
+        <th class="tax-col" id="pTaxHead1">${inter ? 'IGST' : 'CGST'}</th>
+        <th class="tax-col" id="pTaxHead2" ${inter ? 'hidden' : ''}>${inter ? '' : 'SGST'}</th>
+        <th class="amount-col">Amount</th>
+      </tr>
+    `;
+
+    $('pItems').innerHTML = c.rows.map((r, n) => `
+      <tr>
+        <td>${n + 1}</td>
+        <td class="item-description">${esc(r.description || '—')}</td>
+        <td>${esc(r.sac || '—')}</td>
+        <td>${r.qty}</td>
+        <td>${r.rate + '%'}</td>
+        <td>₹ ${money(r.taxable)}</td>
+        <td>₹ ${money(inter ? r.igst : r.cgst)}</td>
+        ${inter ? '' : `<td>₹ ${money(r.sgst)}</td>`}
+        <td class="line-total">₹ ${money(r.total)}</td>
+      </tr>
+    `).join('') || `<tr><td colspan="${inter ? 8 : 9}" class="empty-row">Add product or service lines</td></tr>`;
+  } else {
+    $('pTableHead').innerHTML = `
+      <tr>
+        <th class="sl-col">#</th>
+        <th class="desc-col">Description</th>
+        <th class="hsn-col" id="pSacTitle">${esc(sacLabel)}</th>
+        <th class="qty-col">Qty.</th>
+        <th class="taxable-col">Rate (₹)</th>
+        <th class="amount-col">Amount</th>
+      </tr>
+    `;
+
+    $('pItems').innerHTML = c.rows.map((r, n) => `
+      <tr>
+        <td>${n + 1}</td>
+        <td class="item-description">${esc(r.description || '—')}</td>
+        <td>${esc(r.sac || '—')}</td>
+        <td>${r.qty}</td>
+        <td>₹ ${money(r.rate)}</td>
+        <td class="line-total">₹ ${money(r.base)}</td>
+      </tr>
+    `).join('') || `<tr><td colspan="6" class="empty-row">Add product or service lines</td></tr>`;
+  }
 
   let totals = [['Sub Total', c.subtotal]];
   if (c.discount) totals.push(['Discount', -c.discount]);
